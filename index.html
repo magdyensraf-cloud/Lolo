@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYA</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Cairo", sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, rgba(255, 105, 180, 0.22), transparent 35%),
+        linear-gradient(135deg, #13020f, #27051f, #080108);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    .screen {
+      min-height: 100vh;
+      width: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 25px;
+      position: relative;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: pageFade 0.8s ease forwards;
+    }
+
+    @keyframes pageFade {
+      from {
+        opacity: 0;
+        transform: translateY(25px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .heart-bg span {
+      position: fixed;
+      color: rgba(255, 255, 255, 0.13);
+      font-size: 22px;
+      animation: floatHeart 10s linear infinite;
+      bottom: -50px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .heart-bg span:nth-child(1) { left: 10%; animation-delay: 0s; }
+    .heart-bg span:nth-child(2) { left: 25%; animation-delay: 2s; font-size: 30px; }
+    .heart-bg span:nth-child(3) { left: 45%; animation-delay: 4s; }
+    .heart-bg span:nth-child(4) { left: 65%; animation-delay: 1s; font-size: 28px; }
+    .heart-bg span:nth-child(5) { left: 85%; animation-delay: 3s; }
+
+    @keyframes floatHeart {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-115vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .card {
+      width: min(430px, 100%);
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 30px;
+      padding: 35px 28px;
+      text-align: center;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -45%;
+      background: conic-gradient(
+        from 0deg,
+        transparent,
+        rgba(255, 75, 150, 0.95),
+        rgba(255, 255, 255, 0.8),
+        rgba(255, 75, 150, 0.95),
+        transparent
+      );
+      animation: spinBorder 4s linear infinite;
+      z-index: -2;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 28px;
+      background: rgba(28, 3, 24, 0.93);
+      z-index: -1;
+    }
+
+    @keyframes spinBorder {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .aya-logo {
+      font-size: clamp(58px, 16vw, 105px);
+      font-weight: 900;
+      letter-spacing: 8px;
+      color: #fff;
+      text-shadow:
+        0 0 12px rgba(255, 105, 180, 0.95),
+        0 0 35px rgba(255, 105, 180, 0.75),
+        0 0 65px rgba(255, 105, 180, 0.5);
+      animation: logoPop 1.3s ease forwards, glowPulse 2.3s ease-in-out infinite;
+      margin-bottom: 25px;
+    }
+
+    @keyframes logoPop {
+      from {
+        opacity: 0;
+        transform: scale(0.6) translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes glowPulse {
+      0%, 100% {
+        filter: drop-shadow(0 0 8px rgba(255, 105, 180, 0.65));
+      }
+      50% {
+        filter: drop-shadow(0 0 24px rgba(255, 105, 180, 1));
+      }
+    }
+
+    .login-form {
+      animation: slideUp 0.8s ease forwards;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(25px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .input-group {
+      text-align: right;
+      margin-bottom: 17px;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #ffd6e8;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .input-group input {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.09);
+      outline: none;
+      border-radius: 16px;
+      padding: 14px 16px;
+      color: #fff;
+      font-size: 16px;
+      transition: 0.3s ease;
+    }
+
+    .input-group input::placeholder {
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .input-group input:focus {
+      border-color: #ff75b7;
+      box-shadow: 0 0 0 4px rgba(255, 117, 183, 0.16);
+    }
+
+    .main-btn {
+      width: 100%;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      border-radius: 18px;
+      padding: 15px 20px;
+      background: linear-gradient(135deg, #ff4f9a, #ff9cc9);
+      color: #fff;
+      font-weight: 900;
+      font-size: 17px;
+      box-shadow: 0 15px 35px rgba(255, 79, 154, 0.35);
+      transition: 0.35s ease;
+      margin-top: 10px;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .main-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 20px 45px rgba(255, 79, 154, 0.55);
+    }
+
+    .error {
+      color: #ffb3b3;
+      font-size: 14px;
+      margin-top: 14px;
+      min-height: 22px;
+    }
+
+    .gate-title {
+      font-size: 36px;
+      font-weight: 900;
+      margin-bottom: 15px;
+      color: #fff;
+      text-shadow: 0 0 22px rgba(255, 105, 180, 0.5);
+    }
+
+    .gate-text {
+      color: #ffd6e8;
+      font-size: 18px;
+      margin-bottom: 25px;
+      line-height: 1.8;
+    }
+
+    .final-screen {
+      align-items: flex-start;
+      padding: 35px 18px;
+    }
+
+    .final-container {
+      width: min(980px, 100%);
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .photo-slider {
+      width: min(620px, 100%);
+      position: relative;
+      animation: revealScale 0.9s ease forwards;
+    }
+
+    @keyframes revealScale {
+      from {
+        opacity: 0;
+        transform: translateY(35px) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .photo-frame {
+      position: relative;
+      border-radius: 30px;
+      padding: 5px;
+      overflow: hidden;
+      min-height: 360px;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.45);
+      isolation: isolate;
+    }
+
+    .photo-frame::before {
+      content: "";
+      position: absolute;
+      inset: -45%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        #ff4f9a 80deg,
+        #ffffff 140deg,
+        #ff8cc4 220deg,
+        transparent 310deg
+      );
+      animation: rotateBorder 4.5s linear infinite;
+      z-index: -2;
+    }
+
+    .photo-frame::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 25px;
+      background: #12020f;
+      z-index: -1;
+    }
+
+    @keyframes rotateBorder {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 520px;
+      object-fit: cover;
+      border-radius: 25px;
+      display: block;
+      opacity: 1;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .photo-frame img.fade {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+
+    .arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      font-size: 30px;
+      cursor: pointer;
+      z-index: 3;
+      backdrop-filter: blur(10px);
+      transition: 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .arrow:hover {
+      background: #ff4f9a;
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .prev {
+      right: 12px;
+    }
+
+    .next {
+      left: 12px;
+    }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+      direction: ltr;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    .dot.active {
+      width: 28px;
+      border-radius: 20px;
+      background: #ff75b7;
+      box-shadow: 0 0 18px rgba(255, 117, 183, 0.85);
+    }
+
+    .love-message,
+    .video-box {
+      width: min(760px, 100%);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 28px;
+      padding: 30px 25px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
+    }
+
+    .love-message {
+      animation: messageReveal 1s ease 0.7s both;
+    }
+
+    .video-box {
+      animation: messageReveal 1s ease 1.1s both;
+      margin-bottom: 35px;
+    }
+
+    @keyframes messageReveal {
+      from {
+        opacity: 0;
+        transform: translateY(35px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .love-message p {
+      color: #fff;
+      font-size: clamp(18px, 3.5vw, 25px);
+      font-weight: 700;
+      line-height: 2.1;
+      text-align: center;
+      white-space: pre-line;
+      text-shadow: 0 0 18px rgba(255, 105, 180, 0.18);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 3px;
+      height: 26px;
+      background: #ff75b7;
+      vertical-align: middle;
+      margin-right: 4px;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    .video-box h2 {
+      text-align: center;
+      margin-bottom: 18px;
+      font-size: 28px;
+      font-weight: 900;
+      color: #ff9cc9;
+      text-shadow: 0 0 18px rgba(255, 105, 180, 0.55);
+    }
+
+    .youtube-video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+      position: relative;
+    }
+
+    .youtube-video iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      border-radius: 22px;
+    }
+
+    .video-fallback {
+      margin-top: 15px;
+      text-align: center;
+    }
+
+    .video-fallback a {
+      display: inline-block;
+      color: #fff;
+      background: rgba(255, 79, 154, 0.22);
+      border: 1px solid rgba(255, 156, 201, 0.4);
+      padding: 12px 20px;
+      border-radius: 16px;
+      text-decoration: none;
+      font-weight: 800;
+      transition: 0.3s ease;
+    }
+
+    .video-fallback a:hover {
+      background: #ff4f9a;
+      transform: translateY(-2px);
+    }
+
+    .music-note {
+      text-align: center;
+      margin-top: 13px;
+      color: #ffd6e8;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 700px) {
+      .photo-frame img {
+        height: 420px;
+      }
+
+      .photo-frame {
+        min-height: 300px;
+      }
+
+      .arrow {
+        width: 40px;
+        height: 40px;
+        font-size: 26px;
+      }
+
+      .card {
+        padding: 30px 22px;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .photo-frame img {
+        height: 360px;
+      }
+
+      .love-message,
+      .video-box {
+        padding: 24px 18px;
+      }
+
+      .gate-title {
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="heart-bg">
+    <span>♥</span>
+    <span>♥</span>
+    <span>♥</span>
+    <span>♥</span>
+    <span>♥</span>
+  </div>
+
+  <section id="loginScreen" class="screen active">
+    <div class="card">
+      <div class="aya-logo">AYA</div>
+
+      <form id="loginForm" class="login-form hidden">
+        <div class="input-group">
+          <label>اليوزر</label>
+          <input id="username" type="text" placeholder="اكتبي اليوزر" autocomplete="off" />
+        </div>
+
+        <div class="input-group">
+          <label>الباسورد</label>
+          <input id="password" type="password" placeholder="اكتبي الباسورد" />
+        </div>
+
+        <button class="main-btn" type="submit">دخول</button>
+        <div id="errorMsg" class="error"></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="gateScreen" class="screen">
+    <div class="card">
+      <h1 class="gate-title">أهلًا يا AYA</h1>
+      <p class="gate-text">في حاجة صغيرة معمولة مخصوص ليكي.</p>
+      <button id="openMemories" class="main-btn">اضغطي هنا يا حبيبتي</button>
+    </div>
+  </section>
+
+  <section id="finalScreen" class="screen final-screen">
+    <div class="final-container">
+
+      <div class="photo-slider">
+        <div class="photo-frame">
+          <img id="mainPhoto" src="" alt="AYA Photo" />
+        </div>
+
+        <button class="arrow prev" id="prevBtn">‹</button>
+        <button class="arrow next" id="nextBtn">›</button>
+
+        <div class="dots" id="dots"></div>
+      </div>
+
+      <div class="love-message">
+        <p id="messageText"></p><span id="cursor" class="cursor"></span>
+      </div>
+
+      <div class="video-box">
+        <h2>أغنيتنا ❤️</h2>
+
+        <div id="musicHolder" class="youtube-video"></div>
+
+        <div class="video-fallback">
+          <a id="youtubeDirectLink" href="#" target="_blank" rel="noopener noreferrer">
+            لو الفيديو مش ظاهر اضغطي هنا
+          </a>
+        </div>
+
+        <p class="music-note">
+          الفيديو هيبدأ بعد الضغط على زر الدخول للذكريات. لو المتصفح أو يوتيوب منع التشغيل التلقائي، شغليه من الفيديو نفسه.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+    const loginScreen = document.getElementById("loginScreen");
+    const gateScreen = document.getElementById("gateScreen");
+    const finalScreen = document.getElementById("finalScreen");
+
+    const loginForm = document.getElementById("loginForm");
+    const errorMsg = document.getElementById("errorMsg");
+    const openMemories = document.getElementById("openMemories");
+
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+
+    const mainPhoto = document.getElementById("mainPhoto");
+    const dotsContainer = document.getElementById("dots");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const messageText = document.getElementById("messageText");
+    const cursor = document.getElementById("cursor");
+    const musicHolder = document.getElementById("musicHolder");
+    const youtubeDirectLink = document.getElementById("youtubeDirectLink");
+
+    const correctUser = "aya";
+    const correctPass = "aya";
+
+    const youtubeVideoId = "fGFB29lQ-Vs";
+    const youtubeWatchUrl = "https://www.youtube.com/watch?v=" + youtubeVideoId;
+
+    const photos = [
+      "https://i.ibb.co/F4WWmB9b/Whats-App-Image-2026-06-08-at-5-36-53-PM.jpg",
+      "https://i.ibb.co/rGb0vwzb/Whats-App-Image-2026-06-08-at-5-36-52-PM-5.jpg",
+      "https://i.ibb.co/G4XRkYZv/Whats-App-Image-2026-06-08-at-5-36-52-PM-4.jpg",
+      "https://i.ibb.co/fzw48mJH/Whats-App-Image-2026-06-08-at-5-36-52-PM-3.jpg",
+      "https://i.ibb.co/mCJKJMDy/Whats-App-Image-2026-06-08-at-5-36-52-PM-2.jpg",
+      "https://i.ibb.co/G4QkXjqt/Whats-App-Image-2026-06-08-at-5-36-52-PM-1.jpg",
+      "https://i.ibb.co/bnrYzrV/Whats-App-Image-2026-06-08-at-5-36-51-PM.jpg",
+      "https://i.ibb.co/qMX7yXP8/Whats-App-Image-2026-06-08-at-5-36-52-PM.jpg"
+    ];
+
+    const romanticMessage =
+`أيوه، إنتِ دخلتي حياتي في وقت صغير،
+بس قدرتي تخليها حياة بجد.
+
+إنتِ جيتي في وقتك...
+جيتي ليا علشان نكمل سوا،
+ننجح سوا،
+ونوصل مع بعض لمكان أحسن وأجمل.
+
+وجودك فرق معايا أكتر مما تتخيلي،
+وخلى كل حاجة حواليا أهدى وأحلى.
+
+ربنا يديمك نعمة في حياتي،
+ويباركلك في عمرك وقلبك،
+وأشوفك دايمًا أحسن وأجمل وأقرب الناس لقلبي.
+
+بحبك يا AYA.`;
+
+    let currentIndex = 0;
+    let sliderTimer;
+    let videoStarted = false;
+    let messageStarted = false;
+    let sliderStarted = false;
+
+    youtubeDirectLink.href = youtubeWatchUrl;
+
+    setTimeout(() => {
+      loginForm.classList.remove("hidden");
+    }, 1500);
+
+    function showScreen(screen) {
+      [loginScreen, gateScreen, finalScreen].forEach(s => s.classList.remove("active"));
+      screen.classList.add("active");
+    }
+
+    loginForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const user = usernameInput.value.trim().toLowerCase();
+      const pass = passwordInput.value.trim().toLowerCase();
+
+      if (user === correctUser && pass === correctPass) {
+        errorMsg.textContent = "";
+        showScreen(gateScreen);
+      } else {
+        errorMsg.textContent = "اليوزر أو الباسورد غلط يا جميلة.";
+      }
+    });
+
+    openMemories.addEventListener("click", function() {
+      startVideo();
+      showScreen(finalScreen);
+      initSlider();
+      typeMessage();
+
+      setTimeout(() => {
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth"
+        });
+      }, 100);
+    });
+
+    function initSlider() {
+      if (sliderStarted) return;
+      sliderStarted = true;
+
+      dotsContainer.innerHTML = "";
+
+      photos.forEach((_, index) => {
+        const dot = document.createElement("span");
+        dot.className = "dot";
+
+        dot.addEventListener("click", () => {
+          currentIndex = index;
+          updatePhoto();
+          resetAutoSlide();
+        });
+
+        dotsContainer.appendChild(dot);
+      });
+
+      updatePhoto();
+      startAutoSlide();
+    }
+
+    function updatePhoto() {
+      mainPhoto.classList.add("fade");
+
+      setTimeout(() => {
+        mainPhoto.src = photos[currentIndex];
+        mainPhoto.classList.remove("fade");
+
+        document.querySelectorAll(".dot").forEach((dot, index) => {
+          dot.classList.toggle("active", index === currentIndex);
+        });
+      }, 250);
+    }
+
+    function nextPhoto() {
+      currentIndex = (currentIndex + 1) % photos.length;
+      updatePhoto();
+    }
+
+    function prevPhoto() {
+      currentIndex = (currentIndex - 1 + photos.length) % photos.length;
+      updatePhoto();
+    }
+
+    nextBtn.addEventListener("click", () => {
+      nextPhoto();
+      resetAutoSlide();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      prevPhoto();
+      resetAutoSlide();
+    });
+
+    function startAutoSlide() {
+      clearInterval(sliderTimer);
+      sliderTimer = setInterval(nextPhoto, 3200);
+    }
+
+    function resetAutoSlide() {
+      clearInterval(sliderTimer);
+      startAutoSlide();
+    }
+
+    function typeMessage() {
+      if (messageStarted) return;
+      messageStarted = true;
+
+      messageText.textContent = "";
+      cursor.style.display = "inline-block";
+
+      let i = 0;
+      const speed = 42;
+
+      const typing = setInterval(() => {
+        messageText.textContent += romanticMessage.charAt(i);
+        i++;
+
+        if (i >= romanticMessage.length) {
+          clearInterval(typing);
+
+          setTimeout(() => {
+            cursor.style.display = "none";
+          }, 700);
+        }
+      }, speed);
+    }
+
+    function startVideo() {
+      if (videoStarted) return;
+      videoStarted = true;
+
+      const embedUrl =
+        "https://www.youtube.com/embed/" +
+        youtubeVideoId +
+        "?autoplay=1" +
+        "&mute=0" +
+        "&playsinline=1" +
+        "&controls=1" +
+        "&rel=0" +
+        "&modestbranding=1" +
+        "&enablejsapi=1";
+
+      musicHolder.innerHTML = `
+        <iframe
+          src="${embedUrl}"
+          title="Amr Diab Song"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin">
+        </iframe>
+      `;
+    }
+  </script>
+
+</body>
+</html>
